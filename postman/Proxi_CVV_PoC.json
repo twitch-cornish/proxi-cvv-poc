@@ -1,0 +1,352 @@
+{
+  "info": {
+    "name": "Proxi CVV PoC",
+    "description": "Postman collection for Proxi Dynamic CVV Proof of Concept",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "card_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "token_pan",
+      "value": "4111111111111111",
+      "type": "string"
+    },
+    {
+      "key": "cvv",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"demo@proxi.test\",\n  \"password\": \"demo\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', response.access_token);",
+                  "    console.log('Token saved:', response.access_token.substring(0, 20) + '...');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cards",
+      "item": [
+        {
+          "name": "Get Cards",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/cards",
+              "host": ["{{base_url}}"],
+              "path": ["cards"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const cards = pm.response.json();",
+                  "    if (cards.length > 0) {",
+                  "        pm.collectionVariables.set('card_id', cards[0].id);",
+                  "        pm.collectionVariables.set('token_pan', cards[0].token_pan);",
+                  "        console.log('Card ID set:', cards[0].id);",
+                  "        console.log('Token PAN set:', cards[0].token_pan);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rotate Card",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cards/{{card_id}}/rotate",
+              "host": ["{{base_url}}"],
+              "path": ["cards", "{{card_id}}", "rotate"]
+            }
+          }
+        },
+        {
+          "name": "Freeze Card",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"FROZEN\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cards/{{card_id}}/freeze",
+              "host": ["{{base_url}}"],
+              "path": ["cards", "{{card_id}}", "freeze"]
+            }
+          }
+        },
+        {
+          "name": "Unfreeze Card",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cards/{{card_id}}/freeze",
+              "host": ["{{base_url}}"],
+              "path": ["cards", "{{card_id}}", "freeze"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CVV",
+      "item": [
+        {
+          "name": "Request CVV",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"card_id\": {{card_id}},\n  \"pin\": \"1234\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/cvv/request",
+              "host": ["{{base_url}}"],
+              "path": ["cvv", "request"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('cvv', response.cvv);",
+                  "    console.log('CVV generated:', response.cvv);",
+                  "    console.log('Expires at:', response.expires_at);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Detokenize",
+      "item": [
+        {
+          "name": "Detokenize (Approved)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token_pan\": \"{{token_pan}}\",\n  \"expiry_mm_yy\": \"12/29\",\n  \"cvv\": \"{{cvv}}\",\n  \"merchant_id\": \"M-TEST-1\",\n  \"amount_cents\": 1234\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/detokenize",
+              "host": ["{{base_url}}"],
+              "path": ["detokenize"]
+            }
+          }
+        },
+        {
+          "name": "Detokenize (Replay Test)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token_pan\": \"{{token_pan}}\",\n  \"expiry_mm_yy\": \"12/29\",\n  \"cvv\": \"{{cvv}}\",\n  \"merchant_id\": \"M-TEST-2\",\n  \"amount_cents\": 5678\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/detokenize",
+              "host": ["{{base_url}}"],
+              "path": ["detokenize"]
+            }
+          }
+        },
+        {
+          "name": "Detokenize (Invalid CVV)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token_pan\": \"{{token_pan}}\",\n  \"expiry_mm_yy\": \"12/29\",\n  \"cvv\": \"999\",\n  \"merchant_id\": \"M-TEST-3\",\n  \"amount_cents\": 9999\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/detokenize",
+              "host": ["{{base_url}}"],
+              "path": ["detokenize"]
+            }
+          }
+        },
+        {
+          "name": "Detokenize (Card Not Found)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token_pan\": \"9999999999999999\",\n  \"expiry_mm_yy\": \"12/29\",\n  \"cvv\": \"123\",\n  \"merchant_id\": \"M-TEST-4\",\n  \"amount_cents\": 1111\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/detokenize",
+              "host": ["{{base_url}}"],
+              "path": ["detokenize"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Get Metrics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/metrics",
+              "host": ["{{base_url}}"],
+              "path": ["metrics"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

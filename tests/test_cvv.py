@@ -240,3 +240,4 @@ def test_detokenize_card_not_found(client):
     data = response.json()
     assert data["approved"] is False
     assert data["reason"] == "CARD_NOT_FOUND"
+

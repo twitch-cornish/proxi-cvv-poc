@@ -44,3 +44,4 @@ async def login(request: LoginRequest, db: Session = Depends(get_db)):
         access_token=access_token,
         expires_in=3600  # 1 hour
     )
+

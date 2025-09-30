@@ -3,12 +3,13 @@ Detokenize router - processor-style endpoint
 """
 
 import logging
-from fastapi import APIRouter, Request, HTTPException, status
+from fastapi import APIRouter, Request, HTTPException, status, Depends
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
 from ..database import get_db
 from ..cvv_service import validate_cvv_for_detokenize
+from ..auth import get_api_key_dependency
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -29,7 +30,8 @@ class DetokenizeResponse(BaseModel):
 async def detokenize(
     request: DetokenizeRequest,
     http_request: Request,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    api_key: str = Depends(get_api_key_dependency())
 ):
     """
     Mock processor endpoint for detokenize validation
@@ -40,7 +42,7 @@ async def detokenize(
     3. Implement replay protection
     4. Return approval/decline decision
     
-    No authentication required - simulates processor integration
+    Requires API key authentication via X-API-Key header
     """
     # Get client IP for logging
     client_ip = http_request.client.host if http_request.client else None
@@ -78,3 +80,4 @@ async def detokenize(
             approved=False,
             reason="PROCESSING_ERROR"
         )
+

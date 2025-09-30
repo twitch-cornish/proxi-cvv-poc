@@ -13,6 +13,7 @@ services:
       - DEMO_USER_EMAIL=demo@proxi.test
       - DEMO_USER_PASS=demo
       - ENVIRONMENT=development
+      - API_KEY=demo-api-key-change-in-production
     volumes:
       - ./data:/app/data
       - ./logs:/app/logs

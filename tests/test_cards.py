@@ -153,3 +153,4 @@ def test_unauthorized_access(client):
     """Test accessing protected endpoints without token"""
     response = client.get("/cards")
     assert response.status_code == 401
+

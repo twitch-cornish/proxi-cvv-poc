@@ -198,3 +198,4 @@ def test_card_rotation_flow(client, demo_user, demo_card):
     })
     assert new_detokenize_response.status_code == 200
     assert new_detokenize_response.json()["approved"] is True
+

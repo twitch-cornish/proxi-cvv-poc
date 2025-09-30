@@ -119,3 +119,4 @@ async def freeze_card(
         "old_status": old_status,
         "new_status": request.status
     }
+

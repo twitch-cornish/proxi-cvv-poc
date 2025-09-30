@@ -240,3 +240,4 @@ def log_detokenize_attempt(
     
     db.add(log_entry)
     db.commit()
+

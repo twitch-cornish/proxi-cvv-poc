@@ -132,3 +132,4 @@ echo "  - Replay Protection: $([ "$REPLAY_APPROVED" = "false" ] && echo "✅" ||
 echo "  - CVV Expiry: $([ "$EXPIRED_APPROVED" = "false" ] && echo "✅" || echo "❌")"
 echo ""
 echo "🔗 Try the interactive API docs at: http://localhost:8000/docs"
+

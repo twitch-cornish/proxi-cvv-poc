@@ -61,3 +61,4 @@ async def get_metrics(db: Session = Depends(get_db)):
         success_rate=round(success_rate, 2),
         top_decline_reasons=top_decline_reasons
     )
+

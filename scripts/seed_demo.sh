@@ -77,3 +77,4 @@ echo "   1. Visit http://localhost:8000/docs for API documentation"
 echo "   2. Use the login endpoint to get a JWT token"
 echo "   3. Try the CVV request and detokenize endpoints"
 echo ""
+

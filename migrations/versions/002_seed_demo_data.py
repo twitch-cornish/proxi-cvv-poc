@@ -43,3 +43,4 @@ def downgrade() -> None:
     # Remove demo data
     op.execute(sa.text("DELETE FROM cards WHERE id = 1"))
     op.execute(sa.text("DELETE FROM users WHERE id = 1"))
+

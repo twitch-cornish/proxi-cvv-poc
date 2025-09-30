@@ -77,3 +77,4 @@ def test_login_nonexistent_user(client):
     })
     assert response.status_code == 401
     assert "Invalid credentials" in response.json()["detail"]
+

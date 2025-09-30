@@ -7,8 +7,8 @@ import hashlib
 from datetime import datetime, timedelta
 from typing import Optional
 
-import jwt
-from fastapi import HTTPException, status, Depends
+from jose import jwt
+from fastapi import HTTPException, status, Depends, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
@@ -20,7 +20,28 @@ JWT_SECRET = os.getenv("JWT_SECRET", "demo-secret-key-change-in-production")
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRATION_HOURS = 1
 
+# API Key configuration
+API_KEY = os.getenv("API_KEY", "demo-api-key-change-in-production")
+
 security = HTTPBearer()
+
+def verify_api_key(api_key: str = None) -> bool:
+    """Verify API key for processor integration"""
+    if api_key is None:
+        return False
+    return api_key == API_KEY
+
+def get_api_key_dependency():
+    """Dependency to verify API key from X-API-Key header"""
+    def _verify_api_key(request: Request):
+        api_key = request.headers.get("X-API-Key")
+        if not verify_api_key(api_key):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or missing API key"
+            )
+        return api_key
+    return _verify_api_key
 
 def hash_password(password: str) -> str:
     """Hash password for storage - TODO: Use proper bcrypt in production"""
